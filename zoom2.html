@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Verification - Zoom</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #e8f4f8 0%, #f0f4f8 50%, #e8f0f8 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .verification-container {
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .zoom-logo {
+            margin-bottom: 32px;
+        }
+
+        .zoom-logo-box {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #0b5cff 0%, #0066ff 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            box-shadow: 0 4px 20px rgba(11, 92, 255, 0.3);
+        }
+
+        .zoom-logo-text {
+            color: #ffffff;
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .captcha-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e0e0e0;
+        }
+
+        .captcha-widget {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background-color: #f9f9f9;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .captcha-widget:hover {
+            border-color: #0b5cff;
+            background-color: #f0f5ff;
+        }
+
+        .captcha-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .captcha-checkbox {
+            width: 28px;
+            height: 28px;
+            border: 2px solid #c0c0c0;
+            border-radius: 4px;
+            background-color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .captcha-checkbox:hover {
+            border-color: #0b5cff;
+        }
+
+        .captcha-checkbox.checked {
+            background-color: #0b5cff;
+            border-color: #0b5cff;
+        }
+
+        .captcha-checkbox.checked::after {
+            content: '✓';
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .captcha-spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #f0f0f0;
+            border-top-color: #0b5cff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        .captcha-spinner.active {
+            display: block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .captcha-label {
+            color: #333333;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .captcha-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .captcha-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .captcha-icon.blue {
+            background-color: #0b5cff;
+            color: #ffffff;
+        }
+
+        .captcha-icon.yellow {
+            background-color: #ffd700;
+            color: #333333;
+        }
+
+        .captcha-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .captcha-branding {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px solid #e0e0e0;
+            margin-top: 8px;
+        }
+
+        .captcha-branding-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .recaptcha-text {
+            font-size: 12px;
+            color: #666666;
+        }
+
+        .cloudflare-logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #666666;
+        }
+
+        .cloudflare-logo svg {
+            width: 20px;
+            height: 20px;
+            fill: #f6821f;
+        }
+
+        .footer-links {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #666666;
+        }
+
+        .footer-links a {
+            color: #0b5cff;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-links span {
+            color: #cccccc;
+        }
+
+        .verification-status {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .verification-status.success {
+            display: block;
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .verification-status.verifying {
+            display: block;
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .verification-status.redirecting {
+            display: block;
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @media (max-width: 480px) {
+            .zoom-logo-box {
+                width: 100px;
+                height: 100px;
+            }
+
+            .zoom-logo-text {
+                font-size: 30px;
+            }
+
+            .captcha-card {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="verification-container">
+        <div class="zoom-logo">
+            <div class="zoom-logo-box">
+                <span class="zoom-logo-text">zoom</span>
+            </div>
+        </div>
+
+        <div class="captcha-card">
+            <div class="captcha-widget" onclick="toggleCaptcha()">
+                <div class="captcha-left">
+                    <div class="captcha-checkbox" id="captchaCheckbox"></div>
+                    <div class="captcha-spinner" id="captchaSpinner"></div>
+                    <span class="captcha-label">I'm not a robot</span>
+                </div>
+                <div class="captcha-right">
+                    <div class="captcha-icon blue" id="captchaIcon1">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    </div>
+                    <div class="captcha-icon yellow" id="captchaIcon2">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="captcha-branding">
+                <div class="captcha-branding-left">
+                    <span class="recaptcha-text">reCAPTCHA</span>
+                </div>
+                <div class="cloudflare-logo">
+                    <svg viewBox="0 0 24 24"><path d="M19.5 13c.8 0 1.5.7 1.5 1.5v5c0 .8-.7 1.5-1.5 1.5h-15c-.8 0-1.5-.7-1.5-1.5v-5c0-.8.7-1.5 1.5-1.5h.5c.3-2.8 2.7-5 5.5-5 2.5 0 4.6 1.7 5.3 4h.2c1.9 0 3.5 1.6 3.5 3.5V13h1.5z"/></svg>
+                    <span>Cloudflare</span>
+                </div>
+            </div>
+
+            <div class="footer-links">
+                <a href="#">Microsoft</a>
+                <span>•</span>
+                <a href="#">Privacy</a>
+                <span>•</span>
+                <a href="#">Terms</a>
+            </div>
+
+            <div class="verification-status" id="verificationStatus"></div>
+        </div>
+    </div>
+
+    <script>
+        let captchaVerified = false;
+        let isVerifying = false;
+
+        // ==========================================
+        // CONFIGURATION - EDIT THIS SECTION
+        // ==========================================
+        const config = {
+            companyName: 'BILL ROBERTSON COMPANY',  // Change company name here
+            meetingType: 'Business',
+            redirectUrl: 'connecting.html'
+        };
+        // ==========================================
+
+        function toggleCaptcha() {
+            if (isVerifying || captchaVerified) return;
+
+            isVerifying = true;
+            const checkbox = document.getElementById('captchaCheckbox');
+            const spinner = document.getElementById('captchaSpinner');
+            const status = document.getElementById('verificationStatus');
+            const widget = document.querySelector('.captcha-widget');
+
+            widget.style.pointerEvents = 'none';
+            widget.style.cursor = 'default';
+
+            checkbox.style.display = 'none';
+            spinner.classList.add('active');
+
+            status.className = 'verification-status verifying';
+            status.textContent = 'Verifying you are human...';
+
+            setTimeout(() => {
+                spinner.classList.remove('active');
+                checkbox.style.display = 'flex';
+                checkbox.classList.add('checked');
+                
+                isVerifying = false;
+                captchaVerified = true;
+
+                status.className = 'verification-status success';
+                status.textContent = '✓ Verification successful!';
+
+                document.getElementById('captchaIcon1').style.backgroundColor = '#4caf50';
+                document.getElementById('captchaIcon2').style.display = 'none';
+
+                setTimeout(() => {
+                    status.className = 'verification-status redirecting';
+                    status.textContent = '🔄 Redirecting to meeting...';
+                    
+                    const redirectUrl = `${config.redirectUrl}?hostName=${encodeURIComponent(config.companyName)}&meetingType=${encodeURIComponent(config.meetingType)}`;
+                    
+                    setTimeout(() => {
+                        window.location.href = redirectUrl;
+                    }, 1000);
+                    
+                }, 800);
+
+            }, 1500);
+        }
+
+        document.getElementById('captchaCheckbox').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleCaptcha();
+            }
+        });
+
+        document.querySelectorAll('.captcha-icon').forEach(icon => {
+            icon.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.1)';
+            });
+            icon.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>

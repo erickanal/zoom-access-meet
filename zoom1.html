@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoom Meeting Connecting...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #000000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bg-icon {
+            position: absolute;
+            right: 15%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #0b5cff 0%, #0066ff 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.3;
+        }
+
+        .bg-icon svg {
+            width: 150px;
+            height: 150px;
+            fill: #ffffff;
+        }
+
+        .container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            z-index: 1;
+            padding: 20px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .connection-card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .card-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: #333333;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+        }
+
+        .loading-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 16px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #e0e0e0;
+            border-top-color: #0b5cff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 14px;
+            color: #0b5cff;
+            font-weight: 500;
+        }
+
+        .meeting-info {
+            margin-bottom: 24px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #0b5cff;
+        }
+
+        .meeting-info-text {
+            font-size: 14px;
+            color: #333333;
+            line-height: 1.6;
+        }
+
+        .meeting-info-text strong {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .plugin-name {
+            color: #0b5cff;
+            font-weight: 600;
+        }
+
+        .install-btn {
+            width: 100%;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #0b5cff 0%, #0066ff 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .install-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(11, 92, 255, 0.4);
+        }
+
+        .install-btn:active {
+            transform: translateY(0);
+        }
+
+        .install-btn:disabled {
+            background: linear-gradient(135deg, #c0c0c0 0%, #d0d0d0 100%);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .install-btn.downloading {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        }
+
+        .download-icon {
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .warning-text {
+            font-size: 12px;
+            color: #ff6b6b;
+            text-align: center;
+            font-style: italic;
+            margin-top: 16px;
+        }
+
+        .warning-text svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            vertical-align: middle;
+            margin-right: 4px;
+        }
+
+        .status-panel {
+            background-color: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 320px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .status-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .status-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .status-icon.not-connected {
+            background-color: rgba(255, 107, 107, 0.2);
+        }
+
+        .status-icon.connected {
+            background-color: rgba(76, 175, 80, 0.2);
+        }
+
+        .status-icon.downloading {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .status-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .status-icon.not-connected {
+            color: #ff6b6b;
+        }
+
+        .status-icon.connected {
+            color: #4caf50;
+        }
+
+        .status-label {
+            font-size: 14px;
+            color: #cccccc;
+            flex: 1;
+        }
+
+        .status-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-value.not-connected {
+            color: #ff6b6b;
+        }
+
+        .status-value.connected {
+            color: #4caf50;
+        }
+
+        .status-value.downloading {
+            color: #ffc107;
+        }
+
+        .download-progress {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .download-progress.active {
+            display: block;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333333;
+        }
+
+        .progress-percentage {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0b5cff;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0b5cff 0%, #0066ff 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-info {
+            font-size: 12px;
+            color: #666666;
+            text-align: center;
+        }
+
+        .success-state {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-state.active {
+            display: block;
+        }
+
+        .success-icon {
+            width: 64px;
+            height: 64px;
+            background-color: #4caf50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .success-icon svg {
+            width: 36px;
+            height: 36px;
+            fill: #ffffff;
+        }
+
+        .success-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .success-text {
+            font-size: 14px;
+            color: #666666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .install-instructions {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .install-instructions h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .install-instructions ol {
+            margin-left: 20px;
+            font-size: 13px;
+            color: #856404;
+            line-height: 1.8;
+        }
+
+        .join-btn {
+            width: 100%;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .join-btn.active {
+            display: block;
+        }
+
+        .join-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .verify-btn {
+            width: 100%;
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+            color: #000000;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .verify-btn.active {
+            display: block;
+        }
+
+        .verify-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .bg-icon {
+                display: none;
+            }
+
+            .connection-card,
+            .status-panel {
+                max-width: 100%;
+            }
+
+            .status-panel {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-icon">
+        <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+    </div>
+
+    <div class="container">
+        <div class="connection-card">
+            <div class="card-icon">
+                <svg viewBox="0 0 24 24"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>
+            </div>
+
+            <h1 class="card-title">Zoom Meeting Connecting...</h1>
+
+            <div class="loading-status">
+                <div class="spinner"></div>
+                <span class="loading-text">Waiting for ZoomSync Plugin...</span>
+            </div>
+
+            <div class="meeting-info">
+                <p class="meeting-info-text" id="meetingInfoText">
+                    Your Business meeting with <strong id="meetingHostName">BILL ROBERTSON COMPANY</strong> is ready, but you need the <span class="plugin-name">ZoomSync Plugin</span> to connect. Install it now to join!
+                </p>
+            </div>
+
+            <button class="install-btn" id="installBtn" onclick="downloadPlugin()">
+                <svg class="download-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                </svg>
+                Install Plugin
+            </button>
+
+            <div class="download-progress" id="downloadProgress">
+                <div class="progress-header">
+                    <span class="progress-label" id="progressLabel">Downloading...</span>
+                    <span class="progress-percentage" id="progressPercentage">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="progress-info" id="progressInfo">Initializing download...</p>
+            </div>
+
+            <div class="success-state" id="successState">
+                <div class="success-icon">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                </div>
+                <h3 class="success-title">Download Complete!</h3>
+                <p class="success-text">The plugin installer has been downloaded. Please install it to continue.</p>
+                
+                <div class="install-instructions">
+                    <h4>📥 Installation Steps:</h4>
+                    <ol>
+                        <li>Locate the downloaded file in your Downloads folder</li>
+                        <li>Double-click to run the installer</li>
+                        <li>Follow the installation wizard</li>
+                        <li>Click "I have installed" button below</li>
+                    </ol>
+                </div>
+
+                <button class="verify-btn" id="verifyBtn" onclick="verifyInstallation()">
+                    ✓ I have installed the plugin
+                </button>
+            </div>
+
+            <button class="join-btn" id="joinBtn" onclick="joinMeeting()">
+                Join Meeting Now →
+            </button>
+
+            <p class="warning-text">
+                <svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                Warning: Closing this tab may disconnect you from the meeting!
+            </p>
+        </div>
+
+        <div class="status-panel">
+            <h2 class="status-title">Connection Status</h2>
+            
+            <div class="status-item">
+                <div class="status-icon not-connected" id="pluginStatusIcon">
+                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </div>
+                <span class="status-label">Plugin Status</span>
+                <span class="status-value not-connected" id="pluginStatusText">Not Installed</span>
+            </div>
+
+            <div class="status-item">
+                <div class="status-icon not-connected" id="meetingStatusIcon">
+                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </div>
+                <span class="status-label">Meeting Connection</span>
+                <span class="status-value not-connected" id="meetingStatusText">Not Connected</span>
+            </div>
+
+            <div class="status-item">
+                <div class="status-icon not-connected" id="audioStatusIcon">
+                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </div>
+                <span class="status-label">Audio/Video</span>
+                <span class="status-value not-connected" id="audioStatusText">Not Ready</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // PLUGIN DOWNLOAD CONFIGURATION
+        // ==========================================
+        
+        const pluginConfig = {
+            downloadUrl: 'https://your-backend-server.com/downloads/ZoomSync-Plugin-Setup.exe',
+            fileName: 'ZoomSync-Plugin-Setup.exe',
+            fileSize: '15.2 MB',
+            checkInterval: 2000,
+            maxCheckAttempts: 30,
+        };
+
+        // ==========================================
+        // MEETING CONFIGURATION
+        // ==========================================
+        
+        const defaultConfig = {
+            hostName: 'BILL ROBERTSON COMPANY',
+            meetingType: 'Business',
+            pluginName: 'ZoomSync Plugin'
+        };
+
+        function getUrlParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        function loadMeetingConfig() {
+            const hostName = getUrlParameter('hostName') || defaultConfig.hostName;
+            const meetingType = getUrlParameter('meetingType') || defaultConfig.meetingType;
+            const pluginName = getUrlParameter('pluginName') || defaultConfig.pluginName;
+
+            document.getElementById('meetingHostName').textContent = hostName;
+            
+            const meetingInfoText = `Your ${meetingType} meeting with <strong>${hostName}</strong> is ready, but you need the <span class="plugin-name">${pluginName}</span> to connect. Install it now to join!`;
+            document.getElementById('meetingInfoText').innerHTML = meetingInfoText;
+
+            return { hostName, meetingType, pluginName };
+        }
+
+        // ==========================================
+        // DOWNLOAD FUNCTIONALITY
+        // ==========================================
+
+        let downloadStarted = false;
+        let downloadComplete = false;
+        let pluginInstalled = false;
+
+        function downloadPlugin() {
+            if (downloadStarted) return;
+
+            const installBtn = document.getElementById('installBtn');
+            const downloadProgress = document.getElementById('downloadProgress');
+            const progressFill = document.getElementById('progressFill');
+            const progressPercentage = document.getElementById('progressPercentage');
+            const progressLabel = document.getElementById('progressLabel');
+            const progressInfo = document.getElementById('progressInfo');
+
+            installBtn.disabled = true;
+            installBtn.classList.add('downloading');
+            installBtn.innerHTML = `
+                <svg class="download-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="animation: spin 1s linear infinite;">
+                    <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8z"/>
+                </svg>
+                Downloading...
+            `;
+
+            downloadProgress.classList.add('active');
+
+            let progress = 0;
+            const totalSize = parseFloat(pluginConfig.fileSize);
+            
+            const progressInterval = setInterval(() => {
+                const increment = Math.random() * 15 + 5;
+                progress = Math.min(progress + increment, 100);
+                
+                progressFill.style.width = progress + '%';
+                progressPercentage.textContent = Math.round(progress) + '%';
+                
+                const downloadedSize = (totalSize * (progress / 100)).toFixed(1);
+                if (progress < 30) {
+                    progressInfo.textContent = `Downloading ${pluginConfig.fileName}... ${downloadedSize} MB of ${totalSize} MB`;
+                    progressLabel.textContent = 'Downloading...';
+                } else if (progress < 70) {
+                    progressInfo.textContent = `Download in progress... ${downloadedSize} MB of ${totalSize} MB`;
+                    progressLabel.textContent = 'Downloading...';
+                } else if (progress < 100) {
+                    progressInfo.textContent = 'Finalizing download...';
+                    progressLabel.textContent = 'Completing...';
+                } else {
+                    progressInfo.textContent = 'Download complete!';
+                    progressLabel.textContent = 'Complete!';
+                    clearInterval(progressInterval);
+                }
+            }, 300);
+
+            setTimeout(() => {
+                triggerDownload();
+            }, 1500);
+
+            setTimeout(() => {
+                clearInterval(progressInterval);
+                downloadComplete = true;
+                
+                downloadProgress.classList.remove('active');
+                document.getElementById('successState').classList.add('active');
+                document.getElementById('verifyBtn').classList.add('active');
+                
+                installBtn.style.display = 'none';
+                updateStatus('plugin', 'downloading');
+                
+            }, 5000);
+        }
+
+        function triggerDownload() {
+            const a = document.createElement('a');
+            a.href = pluginConfig.downloadUrl;
+            a.download = pluginConfig.fileName;
+            a.target = '_blank';
+            
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            downloadStarted = true;
+            console.log('Download triggered:', pluginConfig.downloadUrl);
+        }
+
+        function verifyInstallation() {
+            if (confirm('Have you completed the plugin installation?')) {
+                pluginInstalled = true;
+                showPluginInstalled();
+            }
+        }
+
+        function showPluginInstalled() {
+            updateStatus('plugin', true);
+            
+            const verifyBtn = document.getElementById('verifyBtn');
+            const joinBtn = document.getElementById('joinBtn');
+            const successTitle = document.querySelector('.success-title');
+            const successText = document.querySelector('.success-text');
+            
+            if (verifyBtn) {
+                verifyBtn.style.display = 'none';
+            }
+            
+            joinBtn.classList.add('active');
+            successTitle.textContent = 'Plugin Installed Successfully!';
+            successText.textContent = 'The ZoomSync plugin is ready. You can now join the meeting.';
+            
+            setTimeout(() => {
+                updateStatus('meeting', true);
+            }, 500);
+            
+            setTimeout(() => {
+                updateStatus('audio', true);
+            }, 1000);
+        }
+
+        function updateStatus(type, status) {
+            if (type === 'plugin') {
+                const icon = document.getElementById('pluginStatusIcon');
+                const text = document.getElementById('pluginStatusText');
+                
+                if (status === 'downloading') {
+                    icon.className = 'status-icon downloading';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24" style="animation: spin 1s linear infinite;"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8z"/></svg>';
+                    text.className = 'status-value downloading';
+                    text.textContent = 'Downloading...';
+                } else if (status === true) {
+                    icon.className = 'status-icon connected';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+                    text.className = 'status-value connected';
+                    text.textContent = 'Installed';
+                }
+            }
+
+            if (type === 'meeting') {
+                const icon = document.getElementById('meetingStatusIcon');
+                const text = document.getElementById('meetingStatusText');
+                
+                if (status === true) {
+                    icon.className = 'status-icon connected';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+                    text.className = 'status-value connected';
+                    text.textContent = 'Connected';
+                }
+            }
+
+            if (type === 'audio') {
+                const icon = document.getElementById('audioStatusIcon');
+                const text = document.getElementById('audioStatusText');
+                
+                if (status === true) {
+                    icon.className = 'status-icon connected';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+                    text.className = 'status-value connected';
+                    text.textContent = 'Ready';
+                }
+            }
+        }
+
+        function joinMeeting() {
+            if (!pluginInstalled) return;
+
+            const joinBtn = document.getElementById('joinBtn');
+            joinBtn.disabled = true;
+            joinBtn.textContent = 'Connecting...';
+            
+            setTimeout(() => {
+                alert('Redirecting to meeting room...');
+                // window.location.href = 'meeting-room.html';
+            }, 1500);
+        }
+
+        // Initialize
+        const meetingConfig = loadMeetingConfig();
+
+        window.onbeforeunload = function() {
+            if (!downloadComplete && !pluginInstalled) {
+                return "Closing this tab will cancel the plugin installation!";
+            }
+            return "Closing this tab may disconnect you from the meeting!";
+        };
+
+        console.log('Meeting Configuration:', meetingConfig);
+        console.log('Plugin Configuration:', pluginConfig);
+    </script>
+</body>
+</html>
